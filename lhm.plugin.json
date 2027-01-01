@@ -1,0 +1,299 @@
+{
+  "author": "Slabline",
+  "authorUrl": "https://slabline.ai",
+  "cloudEndpoint": "https://slabline.ai/mcp",
+  "description": "Trading card values, graded (PSA, BGS, SGC, CGC) and raw, across sports cards, Pokémon and other TCGs, from recorded sales, plus what a seller keeps after each venue's fees. Hosted, free and read-only; no API key. Values are estimates, not appraisals or offers.",
+  "homepage": "https://slabline.ai/ai",
+  "icon": "https://slabline.ai/icon-512.png",
+  "identifier": "slabline",
+  "name": "Slabline",
+  "prompts": [],
+  "resources": [
+    {
+      "name": "Slabline card value",
+      "uri": "ui://widget/slabline-card.html",
+      "description": "A card-value tile rendered inside ChatGPT",
+      "mimeType": "text/html+skybridge"
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_cards",
+      "title": "Search graded cards",
+      "description": "Search Slabline's catalogue of graded and raw trading cards (sports and TCG; PSA, BGS, SGC, CGC) by player or character, set, year and grade. Returns up to 10 matches with their current Slabline value, best match first (the parallel the query names, or the base card), then highest value, each with a slug for value_card. raw_value is the price of an ungraded copy of the card: it is the same on every grade of that card and is not the graded value; market_value null means no graded value is published for that grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Card to find, e.g. \"1986 Fleer Michael Jordan PSA 9\" or \"Charizard base set\""
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Max results, 1-10 (default 5)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "title": "Search graded cards",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "value_card",
+      "title": "Get a card value",
+      "description": "Get one card's current Slabline value: graded market value for its grade and raw/loose value, plus the value at a grade named in the query when one is on file. Pass a slug from search_cards, or a free-text query (the top match is used). Values are Slabline-derived from comparable sales; individual sale rows are not returned. raw_value is the price of an ungraded copy of the card: it is the same on every grade of that card and is not the graded value; market_value null means no graded value is published for that grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Card slug from search_cards (preferred)"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Free-text card name if you have no slug, e.g. \"1999 Base Set Charizard PSA 9\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "Get a card value",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "openai/outputTemplate": "ui://widget/slabline-card.html",
+        "openai/toolInvocation/invoking": "Looking up the card on Slabline…",
+        "openai/toolInvocation/invoked": "Found it on Slabline"
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search cards",
+      "description": "Search Slabline for trading cards (sports and TCG) by player or character, set, year and grade. Returns up to 10 matches, each with an id to pass to fetch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Card to find, e.g. \"1986 Fleer Michael Jordan\""
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "title": "Search cards",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fetch",
+      "title": "Fetch a card",
+      "description": "Fetch one Slabline card by id (the slug returned by search): its current graded market value and raw/loose value. raw_value is the price of an ungraded copy of the card: it is the same on every grade of that card and is not the graded value; market_value null means no graded value is published for that grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Card id (slug) from search"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "title": "Fetch a card",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "openai/outputTemplate": "ui://widget/slabline-card.html",
+        "openai/toolInvocation/invoking": "Looking up the card on Slabline…",
+        "openai/toolInvocation/invoked": "Found it on Slabline"
+      }
+    },
+    {
+      "name": "where_to_sell",
+      "title": "Where to sell: what you'd keep",
+      "description": "Estimate what a seller keeps after fees when selling one card at its current Slabline value on each venue (eBay, Whatnot, Fanatics Collect, Goldin, Alt, MySlabs, Heritage), most kept first, with each venue's fee basis, fee page URL and check date. Rows marked estimate are rates the venue does not publish or that could not be confirmed. Estimates exclude shipping, tax and promotions. Pass a slug from search_cards, or a free-text query; a grade named in the query prices that grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Card slug from search_cards (preferred)"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Free-text card name if you have no slug, e.g. \"2022 VMAX Climax Charizard 187 PSA 10\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "Where to sell: what you'd keep",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "buy_below_value",
+      "title": "Buy below value",
+      "description": "Return the Slabline value for one card at its grade, with an eBay search link for that card. Pass a slug from search_cards, or a free-text query.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Card slug from search_cards (preferred)"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Free-text card name if you have no slug, e.g. \"1986 Fleer Michael Jordan 57 PSA 8\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "Buy below value",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_checklist",
+      "title": "Set checklist and cost to complete",
+      "description": "Return one set's checklist (the main set's base cards) from Slabline's catalogue with each card's current raw (ungraded) and PSA 10 value, the summed cost to complete the set raw and in PSA 10, and the highest-value cards. Pass a set name or set slug, plus a year when the set spans several years (the answer lists the years when one is needed). Lists up to 50 cards, highest value first; totals say how many cards they cover. psa10_value is a PSA 10 row's own value and is null when the card has no PSA 10 row or no published PSA 10 value; it is never the raw value. Values are Slabline estimates, not appraisals or offers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "set": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Set name or slug, e.g. \"Scarlet & Violet 151\" or \"basketball-panini-prizm\""
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2100,
+            "description": "Year of the set, e.g. 2023 (needed when the set spans several years)"
+          }
+        },
+        "required": [
+          "set"
+        ]
+      },
+      "annotations": {
+        "title": "Set checklist and cost to complete",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "market_index",
+      "title": "Market index level",
+      "description": "Return the current level of a Slabline market index and its 1-week, 1-month and 1-year % change, from Slabline's daily index build. Indexes: the Slabline 50 composite, categories (e.g. Baseball, Pokémon), segments, rookies and player or character indexes. Pass an index name; omit it for the Slabline 50. An unknown name returns the available index names. Index changes describe past value movement, not forecasts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Index name, e.g. \"Slabline 50\", \"Baseball\", \"Pokémon\", \"Michael Jordan\" (default Slabline 50)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Market index level",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "top_sales",
+      "title": "Top recorded sales",
+      "description": "List the highest recorded sale prices in a category over the last 7 or 30 days, from the Slabline sales board: the card, the grade it sold at, price, sale date and the marketplace when it is a named marketplace (otherwise \"Recorded sale\"). Pass a category (e.g. Baseball, Basketball, Pokémon; omit for all categories) and days (7 or 30, default 7). Returns up to 25 rows (default 10).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Category name or slug, e.g. \"Baseball\" or \"pokemon\" (default all categories)"
+          },
+          "days": {
+            "type": "integer",
+            "enum": [
+              7,
+              30
+            ],
+            "default": 7,
+            "description": "Window: 7 or 30 days (default 7)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10,
+            "description": "Rows, 1-25 (default 10)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Top recorded sales",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.1.0",
+  "category": "tools",
+  "tags": [
+    "trading-cards",
+    "sports-cards",
+    "pokemon",
+    "graded-cards",
+    "card-values",
+    "collectibles"
+  ]
+}
