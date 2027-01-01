@@ -1,0 +1,12 @@
+{
+  "name": "slabline",
+  "version": "1.1.0",
+  "description": "Trading card values (graded and raw, sports and Pokémon/TCG) from recorded sales, plus what a seller keeps after each venue's fees. Free, read-only.",
+  "mcpServers": {
+    "slabline": {
+      "httpUrl": "https://slabline.ai/mcp",
+      "timeout": 30000
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

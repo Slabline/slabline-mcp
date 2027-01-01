@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "slabline",
+  "displayName": "Slabline",
+  "version": "1.1.0",
+  "description": "Trading card values, graded and raw, from recorded sales across sports and Pokémon/TCG, plus what a seller keeps after each venue's fees.",
+  "logo": "logo.png",
+  "suggestedPrompts": [
+    "What is a PSA 8 1986 Fleer Michael Jordan #57 worth?",
+    "What is a PSA 10 2021 Evolving Skies Umbreon VMAX #215 worth?",
+    "If I sold a PSA 8 1986 Fleer Michael Jordan #57, where would I keep the most after fees?"
+  ],
+  "author": { "name": "Slabline", "url": "https://slabline.ai" },
+  "homepage": "https://slabline.ai/ai",
+  "repository": "https://github.com/Slabline/slabline-mcp",
+  "license": "MIT",
+  "keywords": ["trading-cards", "sports-cards", "pokemon", "graded-cards", "card-values", "collectibles", "mcp"]
+}
